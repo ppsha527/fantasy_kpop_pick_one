@@ -78,10 +78,10 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 
 .card .grp{font-weight:700;font-size:16px;opacity:.95}
 .card h2{font:800 clamp(30px,5vw,56px)/1.05 Unbounded,"Noto Sans TC",sans-serif;overflow-wrap:anywhere;margin-top:6px}
-.card .meta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;position:relative}.card .meta span{background:#0003;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.card .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.card .ph~*{position:relative;text-shadow:0 1px 8px #0008}.card>kbd{position:absolute;left:16px;top:16px;z-index:2;font:700 13px "Noto Sans TC",sans-serif;color:#fff;background:#0006;border:1px solid #fff5;border-radius:8px;padding:3px 9px;text-shadow:none}
+.card .meta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;position:relative}.card .meta span{background:#0003;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.card .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.card .ph~*{position:relative;text-shadow:0 1px 8px #0008}
 .tools{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
 .tools button{background:var(--soft);color:var(--ink)}
-@media(max-width:640px){.vs{grid-template-columns:minmax(0,1fr)}.vs>b{text-align:center;font-size:18px}.card{min-height:190px}.card>kbd{display:none}}
+@media(max-width:640px){.vs{grid-template-columns:minmax(0,1fr)}.vs>b{text-align:center;font-size:18px}.card{min-height:190px}}
 </style>
 <section id="game"><div class="wrap">
   <div class="top"><h2 id="round"></h2><span id="prog"></span></div>
@@ -196,7 +196,7 @@ function start(){
 function show(id){for(const s of['setup','game','result'])$(s).style.display=s===id?'block':'none';scrollTo(0,0);$('resume').style.display=store.get('kgi-game',null)?'inline-block':'none'}
 function card(p,key){
   const img=p.img?`<img class="ph" src="${esc(p.img)}" alt="" onerror="this.remove()">`:'';
-  return `${img}<kbd>${key}</kbd><div class="grp">${esc(p.g)}</div><h2>${esc(p.n)}</h2><div class="meta"><span>${esc(p.nat)}</span><span>${esc(p.by)} 年生</span><span>${esc(p.dy)} 出道</span></div>`;
+  return `${img}<div class="grp">${esc(p.g)}</div><h2>${esc(p.n)}</h2><div class="meta"><span>${esc(p.nat)}</span><span>${esc(p.by)} 年生</span><span>${esc(p.dy)} 出道</span></div>`;
 }
 function render(){
   const n=S.cur.length,a=P[S.cur[S.m*2]],b=P[S.cur[S.m*2+1]];
