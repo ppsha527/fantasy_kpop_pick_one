@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPOP 女偶像二選一</title>
+<meta name="claude:search" content="A K-pop female idol 'pick one of two' tournament game in Traditional Chinese, covering girl group members and solo singers active in 2026. Players pick a bracket size from 8 up to 256 or everyone, then choose their favourite in head-to-head matchups until one champion remains. Bold magenta, cobalt and yellow poster style with colourful name cards. Also known as an idol bracket, ideal type world cup or this-or-that game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140b14);--ink:light-dark(#17101a,#fbeef6);--soft:light-dark(#fbe9f2,#241425);--pink:#ff2d87;--blue:#2747ff;--yel:#ffe14d;--mute:light-dark(#6d5b68,#bfa9b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 22px;font-weight:700}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pink);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
+header b{font:800 18px Unbounded,sans-serif}
+header span{font-size:14px;opacity:.9}
+</style>
+<header><div class="wrap"><b>PICK ONE · 女偶像版</b><span>40 組女團＋女 solo</span></div></header>
+
+<style>
+#setup .hero{background:var(--pink);color:#fff;padding:28px 0 56px}
+#setup h1{font-size:clamp(34px,6vw,56px);font-weight:900;max-width:15ch}
+#setup .hero p{font-size:17px;max-width:58ch;margin:14px 0 0}
+.panel{background:var(--bg);border-radius:24px;margin-top:-32px;padding:24px;box-shadow:0 10px 40px #0002}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{font-weight:900;font-size:18px;margin:0 0 10px}
+.size button{background:var(--soft);color:var(--ink);min-width:84px}
+.size button[aria-pressed=true]{background:var(--blue);color:#fff}
+.est{color:var(--mute);font-size:14px;margin:10px 0 0}
+#go{background:var(--yel);color:#17101a;font-size:20px;min-height:60px;padding:0 40px;margin-top:20px}
+#resume{background:var(--blue);color:#fff;margin-top:20px;display:none}
+.note{color:var(--mute);font-size:14px;margin-top:16px}
+details{margin-top:18px;border-top:2px solid var(--soft);padding-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px;font-size:14px}
+.roster div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.roster b{display:block;margin-bottom:2px}
+</style>
+<section id="setup">
+  <div class="hero"><div class="wrap">
+    <h1>你的本命，到底是誰？</h1>
+    <p>每次兩位偶像對決，點你更喜歡的那位，一路淘汰到最後的冠軍。<span id="total"></span> 位參賽者來自 40 組女團和 SOLO 歌手，每場對手隨機抽籤。</p>
+  </div></div>
+  <div class="wrap"><div class="panel">
+    <p class="lbl">賽制</p>
+    <div class="row size" id="sizes"></div>
+    <p class="est" id="est"></p>
+    <div class="row"><button id="go">開始對決</button><button id="resume">繼續上次的對決</button></div>
+    <details><summary>看參賽名單</summary><div class="roster" id="roster"></div></details>
+    <p class="note">團名與人名依你提供的對照表。同時在兩團活動的人標成「團體A/團體B」，有 solo 活動的標成「團體名/SOLO」，每人只出現一次。</p>
+  </div></div>
+</section>
+
+<style>
+#game{display:none;padding:20px 0 40px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+#round{font-size:clamp(32px,6vw,52px);font-weight:900;color:var(--pink)}
+#prog{color:var(--mute);font-weight:700}
+.bar{height:8px;background:var(--soft);border-radius:9px;margin:12px 0 20px;overflow:hidden}
+.bar div{height:100%;background:var(--blue);width:0;transition:width .3s}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.vs>b{align-self:center;font:800 28px Unbounded,sans-serif}
+.card{position:relative;border-radius:28px;min-height:min(58vh,460px);padding:26px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.card:active{transform:scale(.98)}
+.card .mono{position:absolute;right:-10px;top:-24px;font:800 clamp(110px,20vw,210px)/1 Unbounded,sans-serif;opacity:.22;letter-spacing:-.04em;pointer-events:none}
+.card .grp{font-weight:700;font-size:16px;opacity:.95}
+.card h2{font:800 clamp(30px,5vw,56px)/1.05 Unbounded,"Noto Sans TC",sans-serif;overflow-wrap:anywhere;margin-top:6px}
+.card .meta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;position:relative}.card .meta span{background:#0003;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.card .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.card .ph~*{position:relative;text-shadow:0 1px 8px #0008}.card kbd{position:absolute;left:22px;top:20px;font:700 13px "Noto Sans TC";background:#fff3;border-radius:8px;padding:3px 9px}
+.tools{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:var(--soft);color:var(--ink)}
+@media(max-width:640px){.vs{grid-template-columns:minmax(0,1fr)}.vs>b{text-align:center;font-size:18px}.card{min-height:190px}.card kbd{display:none}}
+</style>
+<section id="game"><div class="wrap">
+  <div class="top"><h2 id="round"></h2><span id="prog"></span></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="vs"><button class="card" id="A"></button><b>VS</b><button class="card" id="B"></button></div>
+  <div class="tools"><button id="undo">上一步</button><button id="quit">回到設定（進度會保留）</button></div>
+</div></section>
+
+<style>
+#result{display:none}
+.champ{padding:36px 0 44px;color:#fff}
+.champ p{margin:0;font-weight:700;font-size:17px}
+.champ h1{font:800 clamp(44px,10vw,96px)/1 Unbounded,"Noto Sans TC",sans-serif;margin:10px 0 12px;overflow-wrap:anywhere}
+.champ .rk{display:inline-block;background:var(--yel);color:#17101a;border-radius:999px;padding:4px 16px;font:800 18px Unbounded,"Noto Sans TC",sans-serif}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:28px 0 16px}
+.rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:32px}
+.pod{position:relative;border-radius:20px;padding:16px 18px;color:#fff;overflow:hidden}
+.pod small{font-weight:900;font-size:14px}
+.pod div{font:800 22px/1.1 Unbounded,"Noto Sans TC",sans-serif;margin-top:6px;overflow-wrap:anywhere}
+.pod span{display:block;font-size:14px;margin-top:4px;opacity:.92}
+.pod.big{min-height:190px;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;border:4px solid var(--yel)}
+.pod.big small{font:800 20px Unbounded,"Noto Sans TC",sans-serif}
+.pod.big div{font-size:clamp(30px,4.6vw,46px)}
+.pod.big span{font-size:16px}
+.pod.big b{position:absolute;right:14px;top:6px;font-size:64px;line-height:1}
+.rest .pod{background:var(--soft)!important;color:var(--ink);border-left:8px solid var(--c)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-bottom:28px}
+.path{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.path li{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 16px;flex-wrap:wrap}
+.path li b{color:var(--pink);min-width:4.5em}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.bars i{display:block;height:18px;border-radius:6px}
+.champ{position:relative;overflow:hidden}.champ .cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}.champ .wrap{position:relative}
+.pod .pimg{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px}
+#again{background:var(--yel);color:#17101a;font-size:18px}
+#copy{background:var(--blue);color:#fff}
+#home{background:var(--soft);color:var(--ink)}
+</style>
+<section id="result">
+  <div class="champ" id="champ"><img id="cimg" class="cimg" alt="" onerror="this.style.display='none'"><div class="wrap">
+    <p><span class="rk">🏆 第 1 名</span></p>
+    <h1 id="cname"></h1>
+    <p id="cmeta"></p>
+  </div></div>
+  <div class="wrap" style="padding-bottom:48px">
+    <div class="top3" id="top3"></div>
+    <p class="lbl">第 4～8 名</p>
+    <div class="rest" id="rest"></div>
+    <div class="two">
+      <div><p class="lbl">冠軍晉級之路</p><ul class="path" id="path"></ul></div>
+      <div><p class="lbl">你選的人最常來自哪一團</p><div class="bars" id="bars"></div></div>
+    </div>
+    <div class="row"><button id="again">同賽制再玩一次</button><button id="copy">複製結果</button><button id="home">換賽制</button><span id="copied" class="note" style="margin:0"></span></div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--blue);color:#fff;padding:22px 0;font-size:14px}
+</style>
+<footer><div class="wrap">名單依 2026 年各團回歸、巡演與個人活動新聞整理。卡片配色只是示意，不是官方應援色。</div></footer>
+
+<script>
+{
+const DATA=[["Gaeul", "IVE", "韓國", "2002", "2021", "assets/members/gaeul-ive.webp"], ["Yujin", "IVE", "韓國", "2003", "2021", "assets/members/yujin-ive.webp"], ["Rei", "IVE", "日本", "2004", "2021", "assets/members/rei-ive.webp"], ["Wonyoung", "IVE", "韓國", "2004", "2021", "assets/members/wonyoung-ive.webp"], ["Liz", "IVE", "韓國", "2004", "2021", "assets/members/liz-ive.webp"], ["Leeseo", "IVE", "韓國", "2007", "2021", "assets/members/leeseo-ive.webp"], ["Sakura", "LE SSERAFIM", "日本", "1998", "2022", "assets/members/sakura-lesserafim.webp"], ["Chaewon", "LE SSERAFIM", "韓國", "2000", "2022", "assets/members/chaewon-lesserafim.webp"], ["Yunjin", "LE SSERAFIM", "韓國/美國", "2001", "2022", "assets/members/yunjin-lesserafim.webp"], ["Kazuha", "LE SSERAFIM", "日本", "2003", "2022", "assets/members/kazuha-lesserafim.webp"], ["Eunchae", "LE SSERAFIM", "韓國", "2006", "2022", "assets/members/eunchae-lesserafim.webp"], ["Karina", "aespa", "韓國", "2000", "2020", "assets/members/karina-aespa.webp"], ["Giselle", "aespa", "日本/韓國", "2000", "2020", "assets/members/giselle-aespa.webp"], ["Winter", "aespa", "韓國", "2001", "2020", "assets/members/winter-aespa.webp"], ["NingNing", "aespa", "中國", "2002", "2020", "assets/members/ningning-aespa.webp"], ["Nayeon", "TWICE/SOLO", "韓國", "1995", "2015", "assets/members/nayeon-twice.webp"], ["Jeongyeon", "TWICE", "韓國", "1996", "2015", "assets/members/jeongyeon-twice.webp"], ["Momo", "TWICE", "日本", "1996", "2015", "assets/members/momo-twice.webp"], ["Sana", "TWICE", "日本", "1996", "2015", "assets/members/sana-twice.webp"], ["Jihyo", "TWICE/SOLO", "韓國", "1997", "2015", "assets/members/jihyo-twice.webp"], ["Mina", "TWICE", "日本", "1997", "2015", "assets/members/mina-twice.webp"], ["Dahyun", "TWICE", "韓國", "1998", "2015", "assets/members/dahyun-twice.webp"], ["Chaeyoung", "TWICE/SOLO", "韓國", "1999", "2015", "assets/members/chaeyoung-twice.webp"], ["Tzuyu", "TWICE/SOLO", "台灣", "1999", "2015", "assets/members/tzuyu-twice.webp"], ["Yeji", "ITZY/SOLO", "韓國", "2000", "2019", "assets/members/yeji-itzy.webp"], ["Lia", "ITZY", "韓國", "2000", "2019", "assets/members/lia-itzy.webp"], ["Ryujin", "ITZY", "韓國", "2001", "2019", "assets/members/ryujin-itzy.webp"], ["Chaeryeong", "ITZY/SOLO", "韓國", "2001", "2019", "assets/members/chaeryeong-itzy.webp"], ["Yuna", "ITZY/SOLO", "韓國", "2003", "2019", "assets/members/yuna-itzy.webp"], ["Lily", "NMIXX", "韓國/澳洲", "2002", "2022", "assets/members/lily-nmixx.webp"], ["Haewon", "NMIXX", "韓國", "2003", "2022", "assets/members/haewon-nmixx.webp"], ["Sullyoon", "NMIXX", "韓國", "2004", "2022", "assets/members/sullyoon-nmixx.webp"], ["Bae", "NMIXX", "韓國", "2004", "2022", "assets/members/bae-nmixx.webp"], ["Jiwoo", "NMIXX", "韓國", "2005", "2022", "assets/members/jiwoo-nmixx.webp"], ["Kyujin", "NMIXX", "韓國", "2006", "2022", "assets/members/kyujin-nmixx.webp"], ["Hayoung", "fromis_9", "韓國", "1997", "2018", "assets/members/hayoung-fromis9.webp"], ["Jiwon", "fromis_9", "韓國", "1998", "2018", "assets/members/jiwon-fromis9.webp"], ["Chaeyoung", "fromis_9", "韓國", "2000", "2018", "assets/members/chaeyoung-fromis9.webp"], ["Nagyung", "fromis_9", "韓國", "2000", "2018", "assets/members/nagyung-fromis9.webp"], ["Jiheon", "fromis_9", "韓國", "2003", "2018", "assets/members/jiheon-fromis9.webp"], ["Sumin", "STAYC", "韓國", "2001", "2020", "assets/members/sumin-stayc.webp"], ["Sieun", "STAYC", "韓國", "2001", "2020", "assets/members/sieun-stayc.webp"], ["Isa", "STAYC", "韓國", "2002", "2020", "assets/members/isa-stayc.webp"], ["Seeun", "STAYC", "韓國", "2003", "2020", "assets/members/seeun-stayc.webp"], ["Yoon", "STAYC", "韓國", "2004", "2020", "assets/members/yoon-stayc.webp"], ["J", "STAYC", "韓國", "2004", "2020", "assets/members/j-stayc.webp"], ["Carmen", "Hearts2Hearts", "印尼", "2006", "2025", "assets/members/carmen-hearts2hearts.webp"], ["Jiwoo", "Hearts2Hearts", "韓國", "2006", "2025", "assets/members/jiwoo-hearts2hearts.webp"], ["Yuha", "Hearts2Hearts", "韓國", "2007", "2025", "assets/members/yuha-hearts2hearts.webp"], ["Stella", "Hearts2Hearts", "韓國/加拿大", "2007", "2025", "assets/members/stella-hearts2hearts.webp"], ["Juun", "Hearts2Hearts", "韓國", "2008", "2025", "assets/members/juun-hearts2hearts.webp"], ["A-na", "Hearts2Hearts", "韓國", "2008", "2025", "assets/members/ana-hearts2hearts.webp"], ["Ian", "Hearts2Hearts", "韓國", "2009", "2025", "assets/members/ian-hearts2hearts.webp"], ["Ye-on", "Hearts2Hearts", "韓國", "2010", "2025", "assets/members/yeon-hearts2hearts.webp"], ["Woni", "RESCENE", "韓國", "2004", "2024", "assets/members/woni-rescene.webp"], ["Liv", "RESCENE", "韓國", "2006", "2024", "assets/members/liv-rescene.webp"], ["Minami", "RESCENE", "日本", "2006", "2024", "assets/members/minami-rescene.webp"], ["May", "RESCENE", "韓國", "2008", "2024", "assets/members/may-rescene.webp"], ["Zena", "RESCENE", "韓國", "2008", "2024", "assets/members/zena-rescene.webp"], ["Keena", "FIFTY FIFTY", "韓國", "2002", "2022", "assets/members/keena-fiftyfifty.webp"], ["ChanelleMoon", "FIFTY FIFTY", "韓國/美國", "2003", "2022", "assets/members/chanellemoon-fiftyfifty.webp"], ["Yewon", "FIFTY FIFTY", "韓國", "2005", "2022", "assets/members/yewon-fiftyfifty.webp"], ["Hana", "FIFTY FIFTY", "韓國", "2006", "2022", "assets/members/hana-fiftyfifty.webp"], ["Athena", "FIFTY FIFTY", "韓國/瑞典", "2007", "2022", "assets/members/athena-fiftyfifty.webp"], ["Leesol", "KiiiKiii", "韓國", "2005", "2025", "assets/members/leesol-kiiikiii.webp"], ["Sui", "KiiiKiii", "韓國", "2006", "2025", "assets/members/sui-kiiikiii.webp"], ["Jiyu", "KiiiKiii", "韓國", "2006", "2025", "assets/members/jiyu-kiiikiii.webp"], ["Haum", "KiiiKiii", "韓國", "2006", "2025", "assets/members/haum-kiiikiii.webp"], ["Kya", "KiiiKiii", "韓國", "2010", "2025", "assets/members/kya-kiiikiii.webp"], ["JULIE", "KISS OF LIFE", "韓國/美國", "2000", "2023", "assets/members/julie-kissoflife.webp"], ["NATTY", "KISS OF LIFE", "泰國", "2002", "2023", "assets/members/natty-kissoflife.webp"], ["BELLE", "KISS OF LIFE", "韓國/美國", "2004", "2023", "assets/members/belle-kissoflife.webp"], ["HANEUL", "KISS OF LIFE", "韓國", "2005", "2023", "assets/members/haneul-kissoflife.webp"], ["Yunah", "ILLIT", "韓國", "2004", "2024", "assets/members/yunah-illit.webp"], ["Minju", "ILLIT", "韓國", "2004", "2024", "assets/members/minju-illit.webp"], ["Moka", "ILLIT", "日本", "2004", "2024", "assets/members/moka-illit.webp"], ["Wonhee", "ILLIT", "韓國", "2007", "2024", "assets/members/wonhee-illit.webp"], ["Iroha", "ILLIT", "日本", "2008", "2024", "assets/members/iroha-illit.webp"], ["Miyeon", "i-dle/SOLO", "韓國", "1997", "2018", "assets/members/miyeon-idle.webp"], ["Minnie", "i-dle/SOLO", "泰國", "1997", "2018", "assets/members/minnie-idle.webp"], ["Soyeon", "i-dle/SOLO", "韓國", "1998", "2018", "assets/members/soyeon-idle.webp"], ["Yuqi", "i-dle/SOLO", "中國", "1999", "2018", "assets/members/yuqi-idle.webp"], ["Shuhwa", "i-dle", "台灣", "2000", "2018", "assets/members/shuhwa-idle.webp"], ["SeoYeon", "tripleS", "韓國", "2003", "2023", "assets/members/seoyeon-triples.webp"], ["HyeRin", "tripleS", "韓國", "2007", "2023", "assets/members/hyerin-triples.webp"], ["JiWoo", "tripleS", "韓國", "2005", "2023", "assets/members/jiwoo-triples.webp"], ["ChaeYeon", "tripleS", "韓國", "2004", "2023", "assets/members/chaeyeon-triples.webp"], ["YooYeon", "tripleS", "韓國", "2001", "2023", "assets/members/yooyeon-triples.webp"], ["SooMin", "tripleS", "韓國", "2007", "2023", "assets/members/soomin-triples.webp"], ["NaKyoung", "tripleS", "韓國", "2002", "2023", "assets/members/nakyoung-triples.webp"], ["YuBin", "tripleS", "韓國", "2005", "2023", "assets/members/yubin-triples.webp"], ["Kaede", "tripleS", "日本", "2005", "2023", "assets/members/kaede-triples.webp"], ["DaHyun", "tripleS", "韓國", "2003", "2023", "assets/members/dahyun-triples.webp"], ["Kotone", "tripleS", "日本", "2004", "2023", "assets/members/kotone-triples.webp"], ["YeonJi", "tripleS", "韓國", "2008", "2023", "assets/members/yeonji-triples.webp"], ["Nien", "tripleS", "台灣", "2003", "2023", "assets/members/nien-triples.webp"], ["SoHyun", "tripleS", "韓國", "2002", "2023", "assets/members/sohyun-triples.webp"], ["Xinyu", "tripleS", "中國", "2002", "2023", "assets/members/xinyu-triples.webp"], ["Mayu", "tripleS", "日本", "2002", "2023", "assets/members/mayu-triples.webp"], ["Lynn", "tripleS", "日本", "2006", "2023", "assets/members/lynn-triples.webp"], ["JooBin", "tripleS", "韓國", "2009", "2023", "assets/members/joobin-triples.webp"], ["HaYeon", "tripleS", "韓國", "2007", "2023", "assets/members/hayeon-triples.webp"], ["ShiOn", "tripleS", "韓國", "2006", "2023", "assets/members/shion-triples.webp"], ["ChaeWon", "tripleS", "韓國", "2007", "2023", "assets/members/chaewon-triples.webp"], ["Sullin", "tripleS", "泰國", "2006", "2023", "assets/members/sullin-triples.webp"], ["SeoAh", "tripleS", "韓國", "2010", "2023", "assets/members/seoah-triples.webp"], ["JiYeon", "tripleS", "韓國", "2004", "2023", "assets/members/jiyeon-triples.webp"], ["MAI", "izna", "日本", "2004", "2024", "assets/members/mai-izna.webp"], ["BANG JEE MIN", "izna", "韓國", "2005", "2024", "assets/members/bangjeemin-izna.webp"], ["KOKO", "izna", "日本", "2006", "2024", "assets/members/koko-izna.webp"], ["RYU SA RANG", "izna", "韓國", "2007", "2024", "assets/members/ryusarang-izna.webp"], ["CHOI JUNG EUN", "izna", "韓國", "2007", "2024", "assets/members/choijungeun-izna.webp"], ["JEONG SAE BI", "izna", "韓國", "2008", "2024", "assets/members/jeongsaebi-izna.webp"], ["Sooin", "MEOVV", "韓國", "2005", "2024", "assets/members/sooin-meovv.webp"], ["Gawon", "MEOVV", "韓國/美國", "2005", "2024", "assets/members/gawon-meovv.webp"], ["Anna", "MEOVV", "日本", "2005", "2024", "assets/members/anna-meovv.webp"], ["Narin", "MEOVV", "韓國", "2007", "2024", "assets/members/narin-meovv.webp"], ["Ella", "MEOVV", "韓國/美國", "2008", "2024", "assets/members/ella-meovv.webp"], ["Choi Yu Jin", "Kep1er", "韓國", "1996", "2022", "assets/members/choiyujin-kep1er.webp"], ["Shen Xiao Ting", "Kep1er", "中國", "1999", "2022", "assets/members/shenxiaoting-kep1er.webp"], ["Kim Chae Hyun", "Kep1er", "韓國", "2002", "2022", "assets/members/kimchaehyun-kep1er.webp"], ["Kim Da Yeon", "Kep1er", "韓國", "2003", "2022", "assets/members/kimdayeon-kep1er.webp"], ["Ezaki Hikaru", "Kep1er", "日本", "2004", "2022", "assets/members/ezakihikaru-kep1er.webp"], ["Huening Bahiyyih", "Kep1er", "韓國/美國", "2004", "2022", "assets/members/hueningbahiyyih-kep1er.webp"], ["MASHIRO", "MADEIN", "日本", "1999", "2024", "assets/members/mashiro-madein.webp"], ["MiU", "MADEIN", "日本", "2003", "2024", "assets/members/miu-madein.webp"], ["SERINA", "MADEIN", "日本", "2006", "2024", "assets/members/serina-madein.webp"], ["NAGOMI", "MADEIN", "日本", "2007", "2024", "assets/members/nagomi-madein.webp"], ["Seoi", "H1-KEY", "韓國", "2000", "2022", "assets/members/seoi-h1key.webp"], ["Riina", "H1-KEY", "韓國", "2001", "2022", "assets/members/riina-h1key.webp"], ["Hwiseo", "H1-KEY", "韓國", "2002", "2022", "assets/members/hwiseo-h1key.webp"], ["Yel", "H1-KEY", "韓國", "2004", "2022", "assets/members/yel-h1key.webp"], ["Yeowon", "USPEER", "韓國", "2006", "2025", "assets/members/yeowon-uspeer.webp"], ["Soee", "USPEER", "韓國", "2007", "2025", "assets/members/soee-uspeer.webp"], ["Sian", "USPEER", "韓國", "2007", "2025", "assets/members/sian-uspeer.webp"], ["Seoyu", "USPEER", "韓國", "2007", "2025", "assets/members/seoyu-uspeer.webp"], ["Daon", "USPEER", "韓國", "2008", "2025", "assets/members/daon-uspeer.webp"], ["Chaena", "USPEER", "韓國", "2009", "2025", "assets/members/chaena-uspeer.webp"], ["Roa", "USPEER", "韓國", "2009", "2025", "assets/members/roa-uspeer.webp"], ["HITOMI", "SAY MY NAME", "日本", "2001", "2024", "assets/members/hitomi-saymyname.webp"], ["SHUIE", "SAY MY NAME", "中國", "2004", "2024", "assets/members/shuie-saymyname.webp"], ["MEI", "SAY MY NAME", "日本", "2005", "2024", "assets/members/mei-saymyname.webp"], ["KANNY", "SAY MY NAME", "泰國", "2005", "2024", "assets/members/kanny-saymyname.webp"], ["SOHA", "SAY MY NAME", "韓國", "2006", "2024", "assets/members/soha-saymyname.webp"], ["DOHEE", "SAY MY NAME", "韓國", "2006", "2024", "assets/members/dohee-saymyname.webp"], ["JUNHWI", "SAY MY NAME", "韓國", "2007", "2024", "assets/members/junhwi-saymyname.webp"], ["SEUNGJOO", "SAY MY NAME", "韓國", "2010", "2024", "assets/members/seungjoo-saymyname.webp"], ["Ruka", "BABYMONSTER", "日本", "2002", "2024", "assets/members/ruka-babymonster.webp"], ["Pharita", "BABYMONSTER", "泰國", "2005", "2024", "assets/members/pharita-babymonster.webp"], ["Asa", "BABYMONSTER", "日本", "2006", "2024", "assets/members/asa-babymonster.webp"], ["Ahyeon", "BABYMONSTER", "韓國", "2007", "2024", "assets/members/ahyeon-babymonster.webp"], ["Rami", "BABYMONSTER", "韓國", "2007", "2024", "assets/members/rami-babymonster.webp"], ["Rora", "BABYMONSTER", "韓國", "2008", "2024", "assets/members/rora-babymonster.webp"], ["Chiquita", "BABYMONSTER", "泰國", "2009", "2024", "assets/members/chiquita-babymonster.webp"], ["Lim Na Young", "I.O.I", "韓國", "1995", "2016", "assets/members/limnayoung-ioi.webp"], ["Kim Chung Ha", "I.O.I/SOLO", "韓國", "1996", "2016", "assets/members/kimchungha-ioi.webp"], ["Kim Se Jeong", "I.O.I/SOLO", "韓國", "1996", "2016", "assets/members/kimsejeong-ioi.webp"], ["Jung Chae Yeon", "I.O.I", "韓國", "1997", "2016", "assets/members/jungchaeyeon-ioi.webp"], ["Zhou Jie Qiong", "I.O.I", "中國", "1998", "2016", "assets/members/zhoujieqiong-ioi.webp"], ["Kim So Hye", "I.O.I", "中國", "1999", "2016", "assets/members/kimsohye-ioi.webp"], ["Yoo Yeon Jung", "I.O.I/WJSN", "韓國", "1999", "2016", "assets/members/yooyeonjung-ioi.webp"], ["Choi Yoo Jung", "I.O.I/SOLO", "韓國", "1999", "2016", "assets/members/choiyoojung-ioi.webp"], ["Kim Do Yeon", "I.O.I/SOLO", "韓國", "1999", "2016", "assets/members/kimdoyeon-ioi.webp"], ["Kang Mi Na", "I.O.I", "韓國", "1999", "2016", "assets/members/kangmina-ioi.webp"], ["Jeon So Mi", "I.O.I/SOLO", "韓國", "2001", "2016", "assets/members/jeonsomi-ioi.webp"], ["Hyojung", "OH MY GIRL/SOLO", "韓國", "1994", "2015", "assets/members/hyojung-ohmygirl.webp"], ["Mimi", "OH MY GIRL/SOLO", "韓國", "1995", "2015", "assets/members/mimi-ohmygirl.webp"], ["YooA", "OH MY GIRL/SOLO", "韓國", "1995", "2015", "assets/members/yooa-ohmygirl.webp"], ["Seunghee", "OH MY GIRL", "韓國", "1996", "2015", "assets/members/seunghee-ohmygirl.webp"], ["Yubin", "OH MY GIRL", "韓國", "1997", "2015", "assets/members/yubin-ohmygirl.webp"], ["Arin", "OH MY GIRL", "韓國", "1999", "2015", "assets/members/arin-ohmygirl.webp"], ["SeolA", "WJSN", "韓國", "1994", "2016", "assets/members/seola-wjsn.webp"], ["Bona", "WJSN", "韓國", "1995", "2016", "assets/members/bona-wjsn.webp"], ["Exy", "WJSN", "韓國", "1995", "2016", "assets/members/exy-wjsn.webp"], ["Soobin", "WJSN", "韓國", "1996", "2016", "assets/members/soobin-wjsn.webp"], ["Luda", "WJSN", "韓國", "1997", "2016", "assets/members/luda-wjsn.webp"], ["Dawon", "WJSN", "韓國", "1997", "2016", "assets/members/dawon-wjsn.webp"], ["Eunseo", "WJSN", "韓國", "1998", "2016", "assets/members/eunseo-wjsn.webp"], ["Yeoreum", "WJSN", "韓國", "1999", "2016", "assets/members/yeoreum-wjsn.webp"], ["Dayoung", "WJSN/SOLO", "韓國", "1999", "2016", "assets/members/dayoung-wjsn.webp"], ["Choi Yena", "SOLO", "韓國", "1999", "2022", "assets/members/choiyena-solo.webp"], ["Kwon Eunbi", "SOLO", "韓國", "1995", "2021", "assets/members/kwoneunbi-solo.webp"], ["Lee ChaeYeon", "SOLO", "韓國", "2000", "2022", "assets/members/leechaeyeon-solo.webp"], ["Jo YuRi", "SOLO", "韓國", "2001", "2021", "assets/members/joyuri-solo.webp"], ["GYUBIN", "SOLO", "韓國", "2006", "2024", "assets/members/gyubin-solo.webp"], ["JinSoul", "ARTMS", "韓國", "1997", "2024", "assets/members/jinsoul-artms.webp"], ["HaSeul", "ARTMS", "韓國", "1997", "2024", "assets/members/haseul-artms.webp"], ["Kim Lip", "ARTMS", "韓國", "1999", "2024", "assets/members/kimlip-artms.webp"], ["HeeJin", "ARTMS", "韓國", "2000", "2024", "assets/members/heejin-artms.webp"], ["Choerry", "ARTMS", "韓國", "2001", "2024", "assets/members/choerry-artms.webp"], ["MAIKA", "ODD YOUTH", "日本", "2005", "2024", "assets/members/maika-oddyouth.webp"], ["MYAH", "ODD YOUTH", "韓國/美國", "2006", "2024", "assets/members/myah-oddyouth.webp"], ["KANIE", "ODD YOUTH", "韓國", "2007", "2024", "assets/members/kanie-oddyouth.webp"], ["SUMMER", "ODD YOUTH", "韓國", "2007", "2024", "assets/members/summer-oddyouth.webp"], ["YE EUM", "ODD YOUTH", "韓國", "2007", "2024", "assets/members/yeeum-oddyouth.webp"], ["Park Cho Rong", "Apink", "韓國", "1991", "2011", "assets/members/parkchorong-apink.webp"], ["Yoon Bo Mi", "Apink", "韓國", "1993", "2011", "assets/members/yoonbomi-apink.webp"], ["Jeong Eun Ji", "Apink/SOLO", "韓國", "1993", "2011", "assets/members/jeongeunji-apink.webp"], ["Kim Nam Joo", "Apink", "韓國", "1995", "2011", "assets/members/kimnamjoo-apink.webp"], ["Oh Ha Young", "Apink", "韓國", "1996", "2011", "assets/members/ohhayoung-apink.webp"], ["Irene", "Red Velvet/SOLO", "韓國", "1991", "2014", "assets/members/irene-redvelvet.webp"], ["Seulgi", "Red Velvet/SOLO", "韓國", "1994", "2014", "assets/members/seulgi-redvelvet.webp"], ["Wendy", "Red Velvet/SOLO", "韓國", "1994", "2014", "assets/members/wendy-redvelvet.webp"], ["Joy", "Red Velvet/SOLO", "韓國", "1996", "2014", "assets/members/joy-redvelvet.webp"], ["Yeri", "Red Velvet", "韓國", "1999", "2014", "assets/members/yeri-redvelvet.webp"], ["Michi", "AtHeart", "日本/美國", "2007", "2025", "assets/members/michi-atheart.webp"], ["Arin", "AtHeart", "韓國", "2007", "2025", "assets/members/arin-atheart.webp"], ["Katelyn", "AtHeart", "菲律賓", "2007", "2025", "assets/members/katelyn-atheart.webp"], ["Bome", "AtHeart", "韓國", "2007", "2025", "assets/members/bome-atheart.webp"], ["Seohyeon", "AtHeart", "韓國", "2008", "2025", "assets/members/seohyeon-atheart.webp"], ["Aurora", "AtHeart", "日本", "2009", "2025", "assets/members/aurora-atheart.webp"], ["Nahyun", "AtHeart", "韓國", "2009", "2025", "assets/members/nahyun-atheart.webp"], ["Won Hwayeon", "ifeye", "韓國", "2006", "2025", "assets/members/wonhwayeon-ifeye.webp"], ["Taerin", "ifeye", "韓國", "2006", "2025", "assets/members/taerin-ifeye.webp"], ["Rahee", "ifeye", "韓國", "2007", "2025", "assets/members/rahee-ifeye.webp"], ["Kasia", "ifeye", "韓國", "2008", "2025", "assets/members/kasia-ifeye.webp"], ["Meu", "ifeye", "韓國", "2008", "2025", "assets/members/meu-ifeye.webp"], ["Sasha", "ifeye", "韓國", "2009", "2025", "assets/members/sasha-ifeye.webp"], ["SANGAH", "LIGHTSUM", "韓國", "2002", "2021", "assets/members/sangah-lightsum.webp"], ["CHOWON", "LIGHTSUM", "韓國", "2002", "2021", "assets/members/chowon-lightsum.webp"], ["NAYOUNG", "LIGHTSUM", "韓國", "2002", "2021", "assets/members/nayoung-lightsum.webp"], ["HINA", "LIGHTSUM", "日本", "2003", "2021", "assets/members/hina-lightsum.webp"], ["JUHYEON", "LIGHTSUM", "韓國", "2004", "2021", "assets/members/juhyeon-lightsum.webp"], ["YUJEONG", "LIGHTSUM", "韓國", "2004", "2021", "assets/members/yujeong-lightsum.webp"], ["Sunhye", "YOUNG POSSE", "韓國", "2004", "2023", "assets/members/sunhye-youngposse.webp"], ["Yeonjung", "YOUNG POSSE", "韓國", "2004", "2023", "assets/members/yeonjung-youngposse.webp"], ["Jiana", "YOUNG POSSE", "韓國", "2006", "2023", "assets/members/jiana-youngposse.webp"], ["Doeun", "YOUNG POSSE", "韓國", "2007", "2023", "assets/members/doeun-youngposse.webp"], ["Jieun", "YOUNG POSSE", "韓國", "2009", "2023", "assets/members/jieun-youngposse.webp"], ["Young", "A2O LITE", "韓國", "2008", "2026", "assets/members/young-a2olite.webp"], ["Himeki", "A2O LITE", "日本", "2009", "2026", "assets/members/himeki-a2olite.webp"], ["Vora", "A2O LITE", "韓國", "2010", "2026", "assets/members/vora-a2olite.webp"], ["Xili", "A2O LITE", "中國", "2010", "2026", "assets/members/xili-a2olite.webp"], ["Rada", "A2O LITE", "泰國", "2011", "2026", "assets/members/rada-a2olite.webp"], ["Merci", "A2O LITE", "中國", "2011", "2026", "assets/members/merci-a2olite.webp"], ["Ayune", "A2O LITE", "韓國", "2013", "2026", "assets/members/ayune-a2olite.webp"], ["OA", "A2O LITE", "美國/日本", "2013", "2026", "assets/members/oa-a2olite.webp"], ["Aijing", "A2O LITE", "中國", "2013", "2026", "assets/members/aijing-a2olite.webp"], ["MOON SUA", "Billlie", "韓國", "1999", "2021", "assets/members/moonsua-billlie.webp"], ["SUHYEON", "Billlie", "韓國", "2000", "2021", "assets/members/suhyeon-billlie.webp"], ["HARAM", "Billlie", "韓國", "2001", "2021", "assets/members/haram-billlie.webp"], ["TSUKI", "Billlie", "日本", "2002", "2021", "assets/members/tsuki-billlie.webp"], ["SHEON", "Billlie", "韓國", "2003", "2021", "assets/members/sheon-billlie.webp"], ["SIYOON", "Billlie", "韓國", "2005", "2021", "assets/members/siyoon-billlie.webp"], ["HARUNA", "Billlie", "日本", "2006", "2021", "assets/members/haruna-billlie.webp"], ["YEEUN", "UNCHILD", "韓國", "2006", "2026", "assets/members/yeeun-unchild.webp"], ["HEEKIE", "UNCHILD", "韓國", "2007", "2026", "assets/members/heekie-unchild.webp"], ["TINA", "UNCHILD", "中國", "2008", "2026", "assets/members/tina-unchild.webp"], ["AKO", "UNCHILD", "日本", "2008", "2026", "assets/members/ako-unchild.webp"], ["EVON", "UNCHILD", "韓國", "2008", "2026", "assets/members/evon-unchild.webp"], ["HAEUN", "UNCHILD", "韓國", "2009", "2026", "assets/members/haeun-unchild.webp"], ["Kuk Chorok", "OURBIRTHDAY", "韓國", "2005", "2026", "assets/members/kukchorok-ourbirthday.webp"], ["Shin Hyewon", "OURBIRTHDAY", "韓國", "2005", "2026", "assets/members/shinhyewon-ourbirthday.webp"], ["Cho Hyejin", "OURBIRTHDAY", "韓國", "2007", "2026", "assets/members/chohyejin-ourbirthday.webp"], ["U", "OURBIRTHDAY", "日本", "2008", "2026", "assets/members/u-ourbirthday.webp"], ["BABY", "OURBIRTHDAY", "台灣", "2009", "2026", "assets/members/baby-ourbirthday.webp"], ["ACHIRAYA", "OURBIRTHDAY", "泰國", "2009", "2026", "assets/members/achiraya-ourbirthday.webp"], ["KILALA", "OURBIRTHDAY", "日本", "2010", "2026", "assets/members/kilala-ourbirthday.webp"], ["SEOHEE", "TUIDE", "韓國", "2006", "2026", "assets/members/seohee-tuide.webp"], ["SEOYEON", "TUIDE", "韓國", "2008", "2026", "assets/members/seoyeon-tuide.webp"], ["ELENA", "TUIDE", "美國", "2008", "2026", "assets/members/elena-tuide.webp"], ["JIA", "TUIDE", "韓國/美國", "2008", "2026", "assets/members/jia-tuide.webp"], ["SAKI", "TUIDE", "日本", "2010", "2026", "assets/members/saki-tuide.webp"], ["SEAH", "TUIDE", "韓國", "2011", "2026", "assets/members/seah-tuide.webp"], ["YI HANI", "TUIDE", "韓國/英國", "2011", "2026", "assets/members/yihani-tuide.webp"]];
+const COL={"A2O LITE": ["#00b4d8", "#ff70a6"], "aespa": ["#3a0ca3", "#4cc9f0"], "Apink": ["#ff4f9a", "#ffa6c9"], "ARTMS": ["#0b2545", "#8da9c4"], "AtHeart": ["#e63946", "#a8dadc"], "BABYMONSTER": ["#1b1b1b", "#e63946"], "Billlie": ["#023e8a", "#c77dff"], "FIFTY FIFTY": ["#ff8fab", "#6a4c93"], "fromis_9": ["#00a6fb", "#a0e7e5"], "H1-KEY": ["#d00000", "#ffba08"], "Hearts2Hearts": ["#ef476f", "#ffd166"], "i-dle": ["#b5179e", "#f72585"], "I.O.I": ["#ff006e", "#ffbe0b"], "ifeye": ["#48cae4", "#f72585"], "ILLIT": ["#ff70a6", "#ffd670"], "ITZY": ["#ff006e", "#fb5607"], "IVE": ["#e5383b", "#ff99c8"], "izna": ["#5a189a", "#e0aaff"], "Kep1er": ["#7209b7", "#ff8fab"], "KiiiKiii": ["#06d6a0", "#118ab2"], "KISS OF LIFE": ["#9d0208", "#f48c06"], "LE SSERAFIM": ["#03045e", "#00b4d8"], "LIGHTSUM": ["#ffb703", "#fb8500"], "MADEIN": ["#3d405b", "#e07a5f"], "MEOVV": ["#2d2d2d", "#ff4d6d"], "NMIXX": ["#0077b6", "#90e0ef"], "ODD YOUTH": ["#ff4fa3", "#8ac926"], "OH MY GIRL": ["#9d4edd", "#ffb3c6"], "OURBIRTHDAY": ["#f15bb5", "#fee440"], "Red Velvet": ["#c8102e", "#ff7a8a"], "RESCENE": ["#ff8fa3", "#c9184a"], "SAY MY NAME": ["#f15bb5", "#9b5de5"], "STAYC": ["#ff5d8f", "#ffc6ff"], "tripleS": ["#0f4c5c", "#5fa8d3"], "TUIDE": ["#00bbf9", "#9ef01a"], "TWICE": ["#ff6f61", "#ffb347"], "UNCHILD": ["#38b000", "#1b4332"], "USPEER": ["#ff595e", "#1982c4"], "WJSN": ["#7b2cbf", "#48bfe3"], "YOUNG POSSE": ["#ff9f1c", "#2ec4b6"], "#2747ff": ["#ff2d87", "#7209b7"], "SOLO": ["#2747ff", "#ff2d87"]};
+const SOLO_HUE=["#2747ff","#ff2d87","#7209b7","#f77f00","#0096c7","#d62828","#2b9348","#9d4edd"];
+let sk=0;
+const P=DATA.map(([n,g,nat,by,dy,img],i)=>{
+  const base=g.split('/')[0],c=COL[base]||["#2747ff","#ff2d87"],solo=base==='SOLO';
+  const k=solo?sk++:0;
+  return {i,n,g,base,nat,by,dy,img,c1:solo?SOLO_HUE[k%8]:c[0],c2:solo?SOLO_HUE[(k+3)%8]:c[1]};
+});
+const N=P.length;
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bg=p=>`linear-gradient(140deg,${p.c1},${p.c2})`;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const SIZES=[8,16,32,64,128,256,N];
+let size=store.get('kgi-size',16);if(!SIZES.includes(size))size=16;
+
+$('total').textContent=N;
+{const G={};for(const p of P)(G[p.base]=G[p.base]||[]).push(p.n);
+$('roster').innerHTML=Object.entries(G).map(([g,l])=>`<div><b>${esc(g)}</b>${esc(l.join('、'))}</div>`).join('');}
+
+function drawSizes(){
+  $('sizes').innerHTML=SIZES.map(s=>`<button data-s="${s}" aria-pressed="${s===size}">${s===N?`全部 ${N} 人`:s+' 強'}</button>`).join('');
+  const m=size-1,min=Math.max(1,Math.round(m*3/60));
+  $('est').textContent=`共 ${m+1} 場對決（含季軍戰），大約 ${min} 分鐘${size>=128?'，中途離開會自動保存進度':''}`;
+  store.set('kgi-size',size);
+}
+$('sizes').addEventListener('click',e=>{const s=+e.target.dataset.s;if(s){size=s;drawSizes()}});
+drawSizes();
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pow2=n=>2**Math.floor(Math.log2(n));
+const isP2=n=>(n&(n-1))===0;
+const rname=n=>S&&S.stage==='third'?'季軍戰':!isP2(n)?'資格賽':n===2?'決賽':n===4?'準決賽':`${n} 強`;
+// matches in this round: power of two → n/2; otherwise play-in down to the largest power of two
+const mcount=n=>isP2(n)?n/2:n-pow2(n);
+
+let S=null;
+function snap(){return {cur:S.cur.slice(),next:S.next.slice(),m:S.m,done:S.done,log:S.log.slice(),total:S.total,size:S.size,stage:S.stage||null,fin:(S.fin||[]).slice()}}
+function save(){store.set('kgi-game',snap())}
+function start(){
+  const pool=shuffle(P.map(p=>p.i)).slice(0,size);
+  S={cur:pool,next:[],m:0,done:0,log:[],total:size,size,hist:[],stage:null,fin:[]};// size-1 knockout matches + 3rd-place match
+  save();show('game');render();
+}
+function show(id){for(const s of['setup','game','result'])$(s).style.display=s===id?'block':'none';scrollTo(0,0);$('resume').style.display=store.get('kgi-game',null)?'inline-block':'none'}
+function card(p,key){
+  const img=p.img?`<img class="ph" src="${esc(p.img)}" alt="" onerror="this.remove()">`:'';
+  return `${img}<kbd>${key}</kbd><span class="mono">${esc(p.n.replace(/[^A-Za-z0-9]/g,'').slice(0,2))}</span><div class="grp">${esc(p.g)}</div><h2>${esc(p.n)}</h2><div class="meta"><span>${esc(p.nat)}</span><span>${esc(p.by)} 年生</span><span>${esc(p.dy)} 出道</span></div>`;
+}
+function render(){
+  const n=S.cur.length,a=P[S.cur[S.m*2]],b=P[S.cur[S.m*2+1]];
+  $('round').textContent=rname(n);
+  $('prog').textContent=`還需要選 ${S.total-S.done} 次`;
+  $('fill').style.width=(S.done/S.total*100)+'%';
+  for(const [el,p,k] of [[$('A'),a,'← 鍵'],[$('B'),b,'→ 鍵']]){el.style.background=bg(p);el.innerHTML=card(p,k);el.setAttribute('aria-label',`選 ${p.g} ${p.n}`)}
+  $('undo').disabled=!S.hist.length;
+}
+function pick(side){
+  if(!S||$('game').style.display!=='block')return;
+  S.hist.push(snap());if(S.hist.length>40)S.hist.shift();
+  const n=S.cur.length,a=S.cur[S.m*2],b=S.cur[S.m*2+1],w=side?b:a,l=side?a:b;
+  S.log.push([rname(n),w,l]);
+  S.next.push(w);S.m++;S.done++;
+  if(S.m>=mcount(n)){
+    const rest=S.cur.slice(S.m*2); // byes in a play-in round
+    const nxt=S.next.concat(rest);
+    S.next=[];S.m=0;
+    if(S.stage==='third'){S.stage='final';S.cur=S.fin}            // 3rd-place match done → final
+    else if(n===4){S.stage='third';S.fin=nxt;S.cur=S.log.slice(-2).map(x=>x[2])} // semis done → 3rd-place match
+    else if(nxt.length===1){store.del('kgi-game');return finish(w)}
+    else S.cur=isP2(nxt.length)?shuffle(nxt):nxt;
+  }
+  save();render();
+}
+function undo(){if(!S.hist.length)return;const h=S.hist.pop();Object.assign(S,h);save();render()}
+function finish(w){
+  const W=P[w],log=S.log,fin=log[log.length-1],ru=P[fin[2]];
+  const th=log.find(x=>x[0]==='季軍戰');
+  const third=P[th[1]],fourth=P[th[2]];
+  const qf=log.filter(x=>x[0]==='8 強').map(x=>P[x[2]]);
+  const label=S.size===N?'全部 '+N+' 人':S.size+' 強';
+  $('champ').style.background=bg(W);const ci=$('cimg');ci.style.display=W.img?'block':'none';if(W.img)ci.src=W.img;
+  $('cname').textContent=W.n;
+  $('cmeta').textContent=`${W.g}・${W.nat}・${W.by} 年生・在 ${label} 中奪冠`;
+  const big=(t,m,p)=>`<div class="pod big" style="background:${bg(p)}">${p.img?`<img class="pimg" src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}<b>${m}</b><small>${t}</small><div>${esc(p.n)}</div><span>${esc(p.g)}・${esc(p.nat)}</span></div>`;
+  $('top3').innerHTML=big('第 2 名','🥈',ru)+big('第 3 名','🥉',third);
+  const sm=(t,p)=>`<div class="pod" style="--c:${p.c1}">${p.img?`<img class="pimg" src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}<small>${t}</small><div>${esc(p.n)}</div><span>${esc(p.g)}</span></div>`;
+  $('rest').innerHTML=sm('第 4 名',fourth)+qf.map(p=>sm('並列第 5 名',p)).join('');
+  $('path').innerHTML=log.filter(x=>x[1]===w).map(x=>`<li><b>${x[0]}</b>勝過 ${esc(P[x[2]].g)} ${esc(P[x[2]].n)}</li>`).join('');
+  const cnt={};for(const x of log){const g=P[x[1]].base;cnt[g]=(cnt[g]||0)+1}
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),max=top[0][1];
+  const col=g=>bg(P.find(p=>p.base===g));
+  $('bars').innerHTML=top.map(([g,c])=>`<div><span>${esc(g)}</span><i style="width:${c/max*100}%;background:${col(g)}"></i><b>${c} 票</b></div>`).join('');
+  const f=p=>`${p.n}（${p.g}）`;
+  S.result=`我的 KPOP 女偶像二選一（${label}）\n🥇 第 1 名：${f(W)}\n🥈 第 2 名：${f(ru)}\n🥉 第 3 名：${f(third)}\n第 4 名：${f(fourth)}\n並列第 5 名：${qf.map(f).join('、')}\n最常投給：${top[0][0]}`;
+  $('copied').textContent='';
+  show('result');
+}
+$('go').onclick=start;
+$('resume').onclick=()=>{const g=store.get('kgi-game',null);if(!g)return;S={stage:null,fin:[],...g,hist:[]};if(S.total<S.size)S.total=S.size;size=g.size;drawSizes();show('game');render()};
+$('A').onclick=()=>pick(0);$('B').onclick=()=>pick(1);
+$('undo').onclick=undo;
+$('quit').onclick=()=>show('setup');
+$('again').onclick=start;
+$('home').onclick=()=>show('setup');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.result);$('copied').textContent='已複製，可以貼給朋友了！'}catch(e){$('copied').textContent='這裡無法複製，請手動截圖分享'}};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')pick(0);else if(e.key==='ArrowRight')pick(1);else if(e.key==='Backspace'&&$('game').style.display==='block'){e.preventDefault();undo()}});
+show('setup');
+}
+</script>
+</body>
+</html>
