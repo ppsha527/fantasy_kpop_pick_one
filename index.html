@@ -75,7 +75,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .card{position:relative;border-radius:28px;min-height:min(58vh,460px);padding:26px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:transform .15s}
 .card:hover{transform:translateY(-4px)}
 .card:active{transform:scale(.98)}
-.card .mono{position:absolute;right:-10px;top:-24px;font:800 clamp(110px,20vw,210px)/1 Unbounded,sans-serif;opacity:.22;letter-spacing:-.04em;pointer-events:none}
+
 .card .grp{font-weight:700;font-size:16px;opacity:.95}
 .card h2{font:800 clamp(30px,5vw,56px)/1.05 Unbounded,"Noto Sans TC",sans-serif;overflow-wrap:anywhere;margin-top:6px}
 .card .meta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;position:relative}.card .meta span{background:#0003;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}.card .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.card .ph~*{position:relative;text-shadow:0 1px 8px #0008}.card kbd{position:absolute;left:22px;top:20px;font:700 13px "Noto Sans TC";background:#fff3;border-radius:8px;padding:3px 9px}
@@ -196,7 +196,7 @@ function start(){
 function show(id){for(const s of['setup','game','result'])$(s).style.display=s===id?'block':'none';scrollTo(0,0);$('resume').style.display=store.get('kgi-game',null)?'inline-block':'none'}
 function card(p,key){
   const img=p.img?`<img class="ph" src="${esc(p.img)}" alt="" onerror="this.remove()">`:'';
-  return `${img}<kbd>${key}</kbd><span class="mono">${esc(p.n.replace(/[^A-Za-z0-9]/g,'').slice(0,2))}</span><div class="grp">${esc(p.g)}</div><h2>${esc(p.n)}</h2><div class="meta"><span>${esc(p.nat)}</span><span>${esc(p.by)} 年生</span><span>${esc(p.dy)} 出道</span></div>`;
+  return `${img}<kbd>${key}</kbd><div class="grp">${esc(p.g)}</div><h2>${esc(p.n)}</h2><div class="meta"><span>${esc(p.nat)}</span><span>${esc(p.by)} 年生</span><span>${esc(p.dy)} 出道</span></div>`;
 }
 function render(){
   const n=S.cur.length,a=P[S.cur[S.m*2]],b=P[S.cur[S.m*2+1]];
